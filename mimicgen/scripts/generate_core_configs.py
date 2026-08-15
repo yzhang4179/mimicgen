@@ -23,13 +23,12 @@ from mimicgen.utils.file_utils import config_generator_to_script_lines
 
 
 # set path to folder containing src datasets
-SRC_DATA_DIR = os.path.join(mimicgen.__path__[0], "../datasets/source")
+SRC_DATA_DIR = os.path.abspath(os.path.join(mimicgen.__path__[0], "../datasets/source"))
 
 # set base folder for where to copy each base config and generate new config files for data generation
-CONFIG_DIR = "/tmp/core_configs"
-
+CONFIG_DIR = os.path.abspath(os.path.join(mimicgen.__path__[0], "../configs/core_configs"))
 # set base folder for newly generated datasets
-OUTPUT_FOLDER = "/tmp/core_datasets"
+OUTPUT_FOLDER = os.path.abspath(os.path.join(mimicgen.__path__[0], "../datasets/core_datasets"))
 
 # number of trajectories to generate (or attempt to generate)
 NUM_TRAJ = 1000
@@ -45,7 +44,7 @@ CAMERA_NAMES = ["agentview", "robot0_eye_in_hand"]
 CAMERA_SIZE = (84, 84)
 
 # path to base config(s)
-BASE_BASE_CONFIG_PATH = os.path.join(mimicgen.__path__[0], "exps/templates/robosuite")
+BASE_BASE_CONFIG_PATH = os.path.abspath(os.path.join(mimicgen.__path__[0], "exps/templates/robosuite"))
 BASE_CONFIGS = [
     os.path.join(BASE_BASE_CONFIG_PATH, "stack.json"),
     os.path.join(BASE_BASE_CONFIG_PATH, "stack_three.json"),
