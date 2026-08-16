@@ -1,0 +1,155 @@
+{
+    "name": "kitchen",
+    "type": "robosuite",
+    "experiment": {
+        "name": "demo_src_kitchen_task_D1",
+        "source": {
+            "dataset_path": "/home/reward/Desktop/precise_robometer/environments/mimicgen/datasets/source/kitchen.hdf5",
+            "filter_key": null,
+            "n": 10,
+            "start": null
+        },
+        "generation": {
+            "path": "/home/reward/Desktop/precise_robometer/environments/mimicgen/datasets/core_datasets/kitchen",
+            "guarantee": true,
+            "keep_failed": true,
+            "num_trials": 1000,
+            "select_src_per_subtask": false,
+            "transform_first_robot_pose": false,
+            "interpolate_from_last_target_pose": true
+        },
+        "task": {
+            "name": "Kitchen_D1",
+            "robot": null,
+            "gripper": null,
+            "env_meta_update_kwargs": {},
+            "interface": null,
+            "interface_type": null
+        },
+        "max_num_failures": 25,
+        "render_video": true,
+        "num_demo_to_render": 10,
+        "num_fail_demo_to_render": 25,
+        "log_every_n_attempts": 50,
+        "seed": 1
+    },
+    "obs": {
+        "collect_obs": true,
+        "camera_names": [
+            "agentview",
+            "robot0_eye_in_hand"
+        ],
+        "camera_height": 84,
+        "camera_width": 84
+    },
+    "task": {
+        "task_spec": {
+            "subtask_1": {
+                "object_ref": "button",
+                "subtask_term_signal": "stove_on",
+                "subtask_term_offset_range": [
+                    10,
+                    20
+                ],
+                "selection_strategy": "random",
+                "selection_strategy_kwargs": null,
+                "action_noise": 0.05,
+                "num_interpolation_steps": 5,
+                "num_fixed_steps": 0,
+                "apply_noise_during_interpolation": false
+            },
+            "subtask_2": {
+                "object_ref": "pot",
+                "subtask_term_signal": "grasp_pot",
+                "subtask_term_offset_range": [
+                    10,
+                    20
+                ],
+                "selection_strategy": "random",
+                "selection_strategy_kwargs": null,
+                "action_noise": 0.05,
+                "num_interpolation_steps": 5,
+                "num_fixed_steps": 0,
+                "apply_noise_during_interpolation": false
+            },
+            "subtask_3": {
+                "object_ref": "stove",
+                "subtask_term_signal": "place_pot_on_stove",
+                "subtask_term_offset_range": [
+                    10,
+                    20
+                ],
+                "selection_strategy": "random",
+                "selection_strategy_kwargs": null,
+                "action_noise": 0.05,
+                "num_interpolation_steps": 5,
+                "num_fixed_steps": 0,
+                "apply_noise_during_interpolation": false
+            },
+            "subtask_4": {
+                "object_ref": "bread",
+                "subtask_term_signal": "grasp_bread",
+                "subtask_term_offset_range": [
+                    10,
+                    20
+                ],
+                "selection_strategy": "random",
+                "selection_strategy_kwargs": null,
+                "action_noise": 0.05,
+                "num_interpolation_steps": 5,
+                "num_fixed_steps": 0,
+                "apply_noise_during_interpolation": false
+            },
+            "subtask_5": {
+                "object_ref": "pot",
+                "subtask_term_signal": "place_bread_in_pot",
+                "subtask_term_offset_range": [
+                    10,
+                    20
+                ],
+                "selection_strategy": "random",
+                "selection_strategy_kwargs": null,
+                "action_noise": 0.05,
+                "num_interpolation_steps": 5,
+                "num_fixed_steps": 0,
+                "apply_noise_during_interpolation": false
+            },
+            "subtask_6": {
+                "object_ref": "serving_region",
+                "subtask_term_signal": "serve",
+                "subtask_term_offset_range": [
+                    10,
+                    20
+                ],
+                "selection_strategy": "random",
+                "selection_strategy_kwargs": null,
+                "action_noise": 0.05,
+                "num_interpolation_steps": 5,
+                "num_fixed_steps": 0,
+                "apply_noise_during_interpolation": false
+            },
+            "subtask_7": {
+                "object_ref": "button",
+                "subtask_term_signal": null,
+                "subtask_term_offset_range": null,
+                "selection_strategy": "random",
+                "selection_strategy_kwargs": null,
+                "action_noise": 0.05,
+                "num_interpolation_steps": 5,
+                "num_fixed_steps": 0,
+                "apply_noise_during_interpolation": false
+            }
+        }
+    },
+    "meta": {
+        "hp_base_config_file": "/home/reward/Desktop/precise_robometer/environments/mimicgen/configs/core_configs/kitchen.json",
+        "hp_keys": [
+            "src",
+            "task"
+        ],
+        "hp_values": [
+            "kitchen",
+            "D1"
+        ]
+    }
+}
