@@ -30,6 +30,7 @@ class EnvRobometer(EnvRobosuite):
         self,
         *args,
         use_pointmap_obs=False,
+        randomize_camera_on_reset=True,
         position_perturbation_size=0.01,
         rotation_perturbation_size=0.087,
         fovy_perturbation_size=5.0,
@@ -37,6 +38,7 @@ class EnvRobometer(EnvRobosuite):
         **kwargs,
     ):
         self.use_pointmap_obs = use_pointmap_obs
+        self.randomize_camera_on_reset = randomize_camera_on_reset
         super().__init__(*args, **kwargs)
 
         camera_names = list(self.env.camera_names)
@@ -67,6 +69,7 @@ class EnvRobometer(EnvRobosuite):
         use_image_obs=None,
         use_depth_obs=None,
         use_pointmap_obs=None,
+        randomize_camera_on_reset=True,
         position_perturbation_size=0.01,
         rotation_perturbation_size=0.087,
         fovy_perturbation_size=5.0,
@@ -89,6 +92,7 @@ class EnvRobometer(EnvRobosuite):
             use_image_obs (bool or None): if True, return RGB observations
             use_depth_obs (bool or None): if True, return depth observations
             use_pointmap_obs (bool or None): if True, return point-map observations
+            randomize_camera_on_reset (bool): if True, randomize cameras after reset
         """
         is_v1 = robosuite.__version__.split(".")[0] == "1"
         has_camera = len(camera_names) > 0
@@ -149,6 +153,7 @@ class EnvRobometer(EnvRobosuite):
             use_image_obs=needs_camera_obs,
             use_depth_obs=needs_depth_obs,
             use_pointmap_obs=use_pointmap_obs,
+            randomize_camera_on_reset=randomize_camera_on_reset,
             postprocess_visual_obs=False,
             position_perturbation_size=position_perturbation_size,
             rotation_perturbation_size=rotation_perturbation_size,
@@ -165,14 +170,11 @@ class EnvRobometer(EnvRobosuite):
         self.env.sim.forward()
 
     def reset(self):
-        self.env.reset()
-        self._randomize_cameras()
-        return self.get_observation()
-
-    def reset_to(self, state):
-        observation = super().reset_to(state)
-        self._randomize_cameras()
-        return self.get_observation() if observation is not None else None
+        di = self.env.reset()
+        if self.randomize_camera_on_reset:
+            self._randomize_cameras()
+            di = None
+        return self.get_observation(di)
 
     def get_pointmap(self, camera, depth):
         """Project metric depth into an XYZ map in the camera frame."""
@@ -188,7 +190,6 @@ class EnvRobometer(EnvRobosuite):
     def _add_pointmap_observations(self, di):
         """Add point maps to a raw robosuite observation dictionary."""
         pointmap_observations = {}
-        depth_observations = {}
 
         for k in di:
             if self._is_v1:
@@ -210,7 +211,6 @@ class EnvRobometer(EnvRobosuite):
                 depth = depth[..., None]
             assert len(depth.shape) == 3
             depth = self.get_real_depth_map(depth)
-            depth_observations[k] = depth
             pointmap_observations[pointmap_key] = self.get_pointmap(
                 camera=camera_name,
                 depth=depth,
@@ -218,7 +218,7 @@ class EnvRobometer(EnvRobosuite):
 
         di = dict(di)
         di.update(pointmap_observations)
-        return di, depth_observations
+        return di
 
     def get_observation(self, di=None):
         """
@@ -233,9 +233,9 @@ class EnvRobometer(EnvRobosuite):
         """
         if di is None:
             di = self.env._get_observations(force_update=True) if self._is_v1 else self.env._get_observation()
-        depth_observations = {}
+
         if self.use_pointmap_obs:
-            di, depth_observations = self._add_pointmap_observations(di)
+            di = self._add_pointmap_observations(di)
 
         ret = {}
         for k in di:
@@ -245,16 +245,13 @@ class EnvRobometer(EnvRobosuite):
                 if self.postprocess_visual_obs:
                     ret[k] = ObsUtils.process_obs(obs=ret[k], obs_key=k)
             elif (k in ObsUtils.OBS_KEYS_TO_MODALITIES) and ObsUtils.key_is_obs_modality(key=k, obs_modality="depth"):
-                # By default depth images from MuJoCo are flipped in height.
-                if k in depth_observations:
-                    ret[k] = depth_observations[k]
-                else:
-                    ret[k] = di[k][::-1]
-                    if len(ret[k].shape) == 2:
-                        ret[k] = ret[k][..., None]
-                    assert len(ret[k].shape) == 3
-                    # Scale entries in the depth map to correspond to real distance.
-                    ret[k] = self.get_real_depth_map(ret[k])
+                # by default depth images from mujoco are flipped in height
+                ret[k] = di[k][::-1]
+                if len(ret[k].shape) == 2:
+                    ret[k] = ret[k][..., None] # (H, W, 1)
+                assert len(ret[k].shape) == 3 
+                # scale entries in depth map to correspond to real distance.
+                ret[k] = self.get_real_depth_map(ret[k])
                 if self.postprocess_visual_obs:
                     ret[k] = ObsUtils.process_obs(obs=ret[k], obs_key=k)
             elif (k in ObsUtils.OBS_KEYS_TO_MODALITIES) and ObsUtils.key_is_obs_modality(key=k, obs_modality="pointmap"):

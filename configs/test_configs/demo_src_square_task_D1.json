@@ -13,7 +13,7 @@
             "path": "/home/reward/Desktop/precise_robometer/environments/mimicgen/datasets/core_datasets/square",
             "guarantee": false,
             "keep_failed": true,
-            "num_trials": 6,
+            "num_trials": 20,
             "select_src_per_subtask": false,
             "transform_first_robot_pose": false,
             "interpolate_from_last_target_pose": true
@@ -28,7 +28,7 @@
         },
         "max_num_failures": 25,
         "render_video": true,
-        "num_demo_to_render": 10,
+        "num_demo_to_render": 20,
         "num_fail_demo_to_render": 25,
         "log_every_n_attempts": 50,
         "seed": 1
@@ -48,8 +48,8 @@
                 "object_ref": "square_nut",
                 "subtask_term_signal": "grasp",
                 "subtask_term_offset_range": [
-                    10,
-                    20
+                    5,
+                    10
                 ],
                 "selection_strategy": "nearest_neighbor_object",
                 "selection_strategy_kwargs": {

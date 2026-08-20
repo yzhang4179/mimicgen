@@ -1,0 +1,106 @@
+{
+    "name": "hammer_cleanup",
+    "type": "robosuite",
+    "experiment": {
+        "name": "demo_src_hammer_cleanup_task_D0",
+        "source": {
+            "dataset_path": "/home/reward/Desktop/precise_robometer/environments/mimicgen/datasets/source/hammer_cleanup.hdf5",
+            "filter_key": null,
+            "n": 10,
+            "start": null
+        },
+        "generation": {
+            "path": "/home/reward/Desktop/precise_robometer/environments/mimicgen/datasets/robometer_core_datasets/hammer_cleanup",
+            "guarantee": false,
+            "keep_failed": true,
+            "num_trials": 1000,
+            "select_src_per_subtask": false,
+            "transform_first_robot_pose": false,
+            "interpolate_from_last_target_pose": true
+        },
+        "task": {
+            "name": "HammerCleanup_D0",
+            "robot": null,
+            "gripper": null,
+            "env_meta_update_kwargs": {},
+            "interface": null,
+            "interface_type": null
+        },
+        "max_num_failures": 25,
+        "render_video": true,
+        "num_demo_to_render": 20,
+        "num_fail_demo_to_render": 25,
+        "log_every_n_attempts": 50,
+        "seed": 1
+    },
+    "obs": {
+        "collect_obs": true,
+        "camera_names": [
+            "agentview"
+        ],
+        "camera_height": 256,
+        "camera_width": 256,
+        "use_depth_obs": true,
+        "use_pointmap_obs": true,
+        "camera_randomization": {
+            "randomize_on_reset": true,
+            "position_perturbation_size": 0.01,
+            "rotation_perturbation_size": 0.087,
+            "fovy_perturbation_size": 5.0
+        }
+    },
+    "task": {
+        "task_spec": {
+            "subtask_1": {
+                "object_ref": "drawer",
+                "subtask_term_signal": "open",
+                "subtask_term_offset_range": [
+                    5,
+                    10
+                ],
+                "selection_strategy": "random",
+                "selection_strategy_kwargs": null,
+                "action_noise": 0.05,
+                "num_interpolation_steps": 5,
+                "num_fixed_steps": 0,
+                "apply_noise_during_interpolation": false
+            },
+            "subtask_2": {
+                "object_ref": "hammer",
+                "subtask_term_signal": "grasp",
+                "subtask_term_offset_range": [
+                    5,
+                    10
+                ],
+                "selection_strategy": "random",
+                "selection_strategy_kwargs": null,
+                "action_noise": 0.05,
+                "num_interpolation_steps": 5,
+                "num_fixed_steps": 0,
+                "apply_noise_during_interpolation": false
+            },
+            "subtask_3": {
+                "object_ref": "drawer",
+                "subtask_term_signal": null,
+                "subtask_term_offset_range": null,
+                "selection_strategy": "random",
+                "selection_strategy_kwargs": null,
+                "action_noise": 0.05,
+                "num_interpolation_steps": 5,
+                "num_fixed_steps": 0,
+                "apply_noise_during_interpolation": false
+            }
+        }
+    },
+    "meta": {
+        "hp_base_config_file": "/home/reward/Desktop/precise_robometer/environments/mimicgen/configs/robometer_core_configs/hammer_cleanup.json",
+        "hp_keys": [
+            "src",
+            "task"
+        ],
+        "hp_values": [
+            "hammer_cleanup",
+            "D0"
+        ]
+    }
+}
